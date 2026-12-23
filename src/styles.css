@@ -21,11 +21,12 @@ main { min-height: 60vh; }
 .photos img:first-child { flex: 1.015 1 0; }
 .photos img:last-child { flex: 1.029 1 0; }
 .flourish { display: block; width: 240px; height: 24px; margin: 14px auto 0; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; }
-.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 56px; margin-top: 36px; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 56px; margin-top: 44px; }
 .links dt { text-transform: uppercase; letter-spacing: .18em; font-size: 12.5px; font-weight: 500; color: #8a8a8a; }
 .links a { text-decoration: none; border-bottom: 1px solid #ccc; padding-bottom: 2px; }
 .links a:hover { border-color: currentColor; }
-.contact p { margin-top: 20px; }
+.contact h1 { margin-top: 36px; }
+.contact p { margin-top: 32px; }
 .empty { text-align: center; color: #6b6b6b; }
 footer { padding: 80px 0 40px; text-align: center; font-size: 12px; color: #8a8a8a; }
 

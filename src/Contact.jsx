@@ -10,20 +10,21 @@ export default function Contact() {
         <path id="swirl" d="M4 12 C40 12 62 12 80 10 C96 8 108 2 112 8 C115 13 108 18 103 15 C99 12 102 8 106 9 M80 10 C92 14 104 24 120 12" />
         <use href="#swirl" transform="matrix(-1 0 0 1 240 0)" />
       </svg>
+      <h1>About me</h1>
       <p>
-        Currently living and working in NYC as a full-time software engineer, and
-        making art whenever I can find the time!
-        <br />
-        University of Virginia Class of 2024
+        I have been drawing and painting my entire life, and I love getting the
+        chance to share my creations. This website is a portfolio space for the art
+        I have made over the years.
       </p>
       <p>
-        This website is a portfolio space for the art I have made over the years. I
-        have been drawing and painting my entire life and love when I get the chance
-        to share my creations.
+        I was born and raised in Charlottesville, Virginia, and graduated from the
+        University of Virginia in 2024, where I studied computer science and data
+        science. I now live in New York, where I work full-time as a software
+        engineer and make art whenever I can!
       </p>
       <p>
-        None of the artwork here is listed for sale, but I am open to selling, so
-        please feel free to reach out! I also do commissions. :)
+        I do commissions and am open to selling my work, so please feel free to
+        reach out! :)
       </p>
       <dl className="links">
         {EMAIL && (
