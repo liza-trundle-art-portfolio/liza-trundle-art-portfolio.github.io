@@ -16,7 +16,10 @@ export default function Gallery({ works }) {
   }, [works.length])
 
   useEffect(() => {
-    if (open !== null && !dialog.current.open) dialog.current.showModal()
+    if (open !== null && !dialog.current.open) {
+      dialog.current.showModal()
+      dialog.current.focus()
+    }
   }, [open])
 
   const step = (n) => setOpen((i) => (i + n + works.length) % works.length)
@@ -31,9 +34,10 @@ export default function Gallery({ works }) {
     <>
       <ul className="gallery" ref={list}>
         {works.map((w, i) => (
-          <li key={w.src} style={w.size && { '--size': `${w.size * 100}%` }}>
-            <button onClick={() => setOpen(i)} aria-label={`View artwork ${i + 1}`}>
+          <li key={w.src}>
+            <button onClick={() => setOpen(i)} aria-label={`View artwork ${i + 1}${w.year ? `, ${w.year}` : ''}`}>
               <img src={w.src} alt="Artwork by Liza Trundle" loading="lazy" />
+              {w.year && <span className="year">{w.year}</span>}
             </button>
           </li>
         ))}
@@ -42,18 +46,20 @@ export default function Gallery({ works }) {
       <dialog
         ref={dialog}
         className="lightbox"
+        tabIndex={-1}
         onClose={() => setOpen(null)}
         onKeyDown={onKeyDown}
         onClick={(e) => e.target === dialog.current && dialog.current.close()}
       >
         {open !== null && (
           <>
-            <img src={works[open].src} alt="Artwork by Liza Trundle" />
-            <div className="controls">
-              <button onClick={() => step(-1)} aria-label="Previous">←</button>
-              <button onClick={() => step(1)} aria-label="Next">→</button>
-              <button onClick={() => dialog.current.close()}>Close</button>
+            <div className="lightbox-top">
+              <span>{works[open].year}</span>
+              <button onClick={() => dialog.current.close()} aria-label="Close">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2 14 14M14 2 2 14" /></svg>
+              </button>
             </div>
+            <img src={works[open].src} alt="Artwork by Liza Trundle" />
           </>
         )}
       </dialog>
