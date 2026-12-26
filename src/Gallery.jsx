@@ -1,7 +1,30 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { artworks, categories } from './art.js'
+
+const seen = new Set()
+
+const MAX_WAIT = 8000
+let firstVisit = true
+
+let firstScreen = Infinity
+
+const kept = []
+function preloadTabs() {
+  for (const { id } of categories) {
+    for (const { src } of artworks.filter((a) => a.category === id).slice(0, firstScreen)) {
+      if (seen.has(src)) continue
+      const img = new Image()
+      img.src = src
+      img.decode().then(() => seen.add(src), () => {})
+      kept.push(img)
+    }
+  }
+}
 
 export default function Gallery({ works }) {
   const [open, setOpen] = useState(null)
+  const [ready, setReady] = useState(() => works.slice(0, firstScreen).every((w) => seen.has(w.src)))
+  const [coverPage] = useState(firstVisit)
   const dialog = useRef(null)
   const list = useRef(null)
 
@@ -13,6 +36,28 @@ export default function Gallery({ works }) {
     tiles.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
   }, [works.length])
+
+  useLayoutEffect(() => {
+    if (ready) return
+    let current = true
+    const visible = [...(list.current?.querySelectorAll('img') ?? [])].filter(
+      (img) => img.getBoundingClientRect().top < window.innerHeight,
+    )
+    const finish = () => {
+      if (!current) return
+      setReady(true)
+      if (!firstVisit) return
+      firstVisit = false
+      firstScreen = visible.length + 2
+      preloadTabs()
+    }
+    Promise.all(visible.map((img) => img.decode().catch(() => {}))).then(finish)
+    const timer = setTimeout(finish, MAX_WAIT)
+    return () => {
+      current = false
+      clearTimeout(timer)
+    }
+  }, [])
 
   useEffect(() => {
     if (open !== null && !dialog.current.open) {
@@ -27,24 +72,35 @@ export default function Gallery({ works }) {
     if (e.key === 'ArrowLeft') step(-1)
   }
 
-  const show = (e) => e.currentTarget.classList.add('loaded')
+  const show = (e, src) => {
+    seen.add(src)
+    e.currentTarget.classList.add('loaded')
+  }
 
   if (!works.length) return <p className="empty">Work coming soon.</p>
 
   return (
     <>
-      <ul className="gallery" ref={list}>
+      <div className={`loader${coverPage ? ' cover' : ''}${ready ? ' done' : ''}`} role="status" aria-label="Loading artwork" aria-hidden={ready}>
+        <span />
+      </div>
+      <ul className={ready ? 'gallery' : 'gallery loading'} ref={list}>
         {works.map((w, i) => (
           <li key={w.src}>
-            <button onClick={() => setOpen(i)} aria-label={`View artwork ${i + 1}${w.year ? `, ${w.year}` : ''}`}>
+            <button
+              onClick={() => setOpen(i)}
+              aria-label={`View artwork ${i + 1}${w.year ? `, ${w.year}` : ''}`}
+            >
               <img
                 src={w.src}
                 width={w.width}
                 height={w.height}
                 alt="Artwork by Liza Trundle"
-                loading="lazy"
-                onLoad={show}
-                onError={show}
+                className={seen.has(w.src) ? 'loaded' : undefined}
+                loading={seen.has(w.src) ? 'eager' : 'lazy'}
+                decoding={seen.has(w.src) ? 'sync' : 'auto'}
+                onLoad={(e) => show(e, w.src)}
+                onError={(e) => show(e, w.src)}
               />
               {w.year && <span className="year">{w.year}</span>}
             </button>

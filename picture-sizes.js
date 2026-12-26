@@ -1,5 +1,3 @@
-// Reads each picture's width and height when the site is built, so the page can
-// save the right amount of space for it before it downloads.
 import { readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { imageSizeFromFile } from 'image-size/fromFile'
