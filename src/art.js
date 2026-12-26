@@ -3,6 +3,7 @@ export const categories = [
   { id: 'drawings', label: 'Drawings' },
 ]
 
+import pictureSizes from 'virtual:picture-sizes'
 import { order } from './order.js'
 
 const files = import.meta.glob('./art/{paintings,drawings}/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', {
@@ -23,7 +24,8 @@ const real = Object.entries(files)
   .map(([path, src]) => {
     const [, , category, name] = path.split('/')
     const year = order[category][indexOf(category, name)]?.[1]
-    return { src, category, name, year }
+    const [width, height] = pictureSizes[`${category}/${name}`] ?? []
+    return { src, category, name, year, width, height }
   })
   .sort((a, b) => rank(a) - rank(b) || 0)
 

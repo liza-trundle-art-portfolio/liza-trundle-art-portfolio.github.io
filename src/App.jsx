@@ -44,7 +44,7 @@ export default function App() {
     <div className="site">
       <div className="topbar">
         <header>
-          <span className="wordmark">Liza Trundle</span>
+          <span className="wordmark">Liza Trundle Art</span>
           <nav>
             <a href="#/all" aria-current={page !== 'about' ? 'page' : undefined}>Artwork</a>
             <a href="#/about" aria-current={page === 'about' ? 'page' : undefined}>About</a>

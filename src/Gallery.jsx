@@ -1,17 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 export default function Gallery({ works }) {
   const [open, setOpen] = useState(null)
   const dialog = useRef(null)
   const list = useRef(null)
 
-  useEffect(() => {
-    const observer = new ResizeObserver((entries) => {
-      for (const { target } of entries) {
-        target.parentElement.style.setProperty('--span', Math.ceil(target.offsetHeight) + 12)
-      }
-    })
-    list.current?.querySelectorAll('li > button').forEach((el) => observer.observe(el))
+  useLayoutEffect(() => {
+    const setSpan = (el) => el.parentElement.style.setProperty('--span', Math.ceil(el.offsetHeight) + 12)
+    const observer = new ResizeObserver((entries) => entries.forEach((e) => setSpan(e.target)))
+    const tiles = [...(list.current?.querySelectorAll('li > button') ?? [])]
+    tiles.forEach(setSpan)
+    tiles.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
   }, [works.length])
 
@@ -28,6 +27,8 @@ export default function Gallery({ works }) {
     if (e.key === 'ArrowLeft') step(-1)
   }
 
+  const show = (e) => e.currentTarget.classList.add('loaded')
+
   if (!works.length) return <p className="empty">Work coming soon.</p>
 
   return (
@@ -36,7 +37,15 @@ export default function Gallery({ works }) {
         {works.map((w, i) => (
           <li key={w.src}>
             <button onClick={() => setOpen(i)} aria-label={`View artwork ${i + 1}${w.year ? `, ${w.year}` : ''}`}>
-              <img src={w.src} alt="Artwork by Liza Trundle" loading="lazy" />
+              <img
+                src={w.src}
+                width={w.width}
+                height={w.height}
+                alt="Artwork by Liza Trundle"
+                loading="lazy"
+                onLoad={show}
+                onError={show}
+              />
               {w.year && <span className="year">{w.year}</span>}
             </button>
           </li>
